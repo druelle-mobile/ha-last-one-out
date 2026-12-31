@@ -99,3 +99,7 @@ The variable `outcome` is `simulated`, `armed`, `failed`, `uncertain` or `skippe
 - **The "Run" button** of the automation does nothing, on purpose.
 - **Pets** can trigger motion sensors and prevent arming. Leave those sensors out.
 - **This is a convenience, not a guarantee.** Check that your alarm is armed when it matters.
+
+## License
+
+[MIT](LICENSE)
