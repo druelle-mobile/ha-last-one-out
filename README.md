@@ -100,6 +100,21 @@ The variable `outcome` is `simulated`, `armed`, `failed`, `uncertain` or `skippe
 - **Pets** can trigger motion sensors and prevent arming. Leave those sensors out.
 - **This is a convenience, not a guarantee.** Check that your alarm is armed when it matters.
 
+## Tests
+
+The scenarios in [`tests/scenarios.py`](tests/scenarios.py) run the blueprint in a real, throwaway Home Assistant core with shortened delays. They cover departures, returns, lost trackers, restarts, guests and panel problems. They do not connect to your Home Assistant and need no hardware.
+
+You need the Python version required by that Home Assistant release (3.14 for 2026.12), preferably in a virtual environment:
+
+```
+pip install -r tests/requirements.txt
+python tests/run.py
+```
+
+This takes a little over a minute. Add a word to run only some scenarios, for example `python tests/run.py restart`. If scenarios fail on a slow computer, try `--jobs 2`.
+
+The logbook is replaced by a stand-in, and the visual editor is not tested.
+
 ## License
 
 [MIT](LICENSE)
