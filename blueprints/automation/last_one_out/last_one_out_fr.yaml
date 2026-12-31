@@ -250,7 +250,7 @@ triggers:
     trigger: event
     event_type: automation_reloaded
 variables:
-  blueprint_version: "0.1.0" # x-release-please-version
+  blueprint_version: "0.2.0" # x-release-please-version
   alarm_panel: !input 'alarm_panel'
   simulation: !input 'simulation'
   arm_from: !input 'arm_from'
