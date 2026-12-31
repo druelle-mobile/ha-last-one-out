@@ -5,8 +5,9 @@
 set -euo pipefail
 
 pip install --quiet --no-deps "$1"
-constraints=$(python -c 'import importlib.util as u; print(u.find_spec("homeassistant").submodule_search_locations[0])')/package_constraints.txt
-version=$(python -c 'from homeassistant.const import __version__; print(__version__)')
+# Its libraries are not there yet, so it cannot be imported: read the installed files.
+constraints=$(python -c 'from importlib.metadata import distribution as d; print(d("homeassistant").locate_file("homeassistant/package_constraints.txt"))')
+version=$(python -c 'from importlib.metadata import version; print(version("homeassistant"))')
 echo "Home Assistant $version"
 unset PIP_PRE # a beta of Home Assistant, but not of its libraries
 pip install --quiet "homeassistant==$version" "${@:2}" -c "$constraints"
