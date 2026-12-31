@@ -24,10 +24,12 @@ jobs:
           persist-credentials: false
       - name: Python
         run: |
-          pipx run --spec "$(cat tests/requirements-lint.txt)" ruff check tests
-          pipx run --spec "$(cat tests/requirements-lint.txt)" ruff format --check tests
+          pipx run --spec "$(cat tests/requirements-lint.txt)" ruff check .
+          pipx run --spec "$(cat tests/requirements-lint.txt)" ruff format --check .
       - name: Scripts
         run: shellcheck tests/*.sh .github/weekly/*.sh
+      - name: Translations are up to date
+        run: python3 translations/build.py --check
       - name: Weekly update (dry run)
         run: tests/weekly.sh
 
@@ -59,3 +61,10 @@ jobs:
         run: tests/install.sh "$(cat tests/requirements.txt)"
       - name: Run the scenarios
         run: python tests/run.py --jobs 4
+      - name: Run them with the translations
+        if: matrix.version == 'current'
+        run: |
+          for blueprint in blueprints/automation/last_one_out/last_one_out_*.yaml; do
+            echo "$blueprint"
+            python tests/run.py --jobs 4 --blueprint "$blueprint"
+          done

@@ -1,7 +1,7 @@
 name: Release
 
 # Keeps a "release" pull request up to date with the next version and its changelog.
-# Merging it creates the tag and the GitHub release, with the blueprint attached.
+# Merging it creates the tag and the GitHub release, with the blueprints attached.
 on:
   push:
     branches: [main]
@@ -27,9 +27,9 @@ jobs:
         if: steps.release.outputs.release_created
         with:
           persist-credentials: false
-      - name: Attach the blueprint
+      - name: Attach the blueprints
         if: steps.release.outputs.release_created
-        run: gh release upload "$TAG" blueprints/automation/last_one_out/last_one_out.yaml
+        run: gh release upload "$TAG" blueprints/automation/last_one_out/*.yaml
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.release.outputs.tag_name }}

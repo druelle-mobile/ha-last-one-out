@@ -1,0 +1,100 @@
+# Spanish version of the blueprint. After a change, run: python translations/build.py
+
+# Names, descriptions and labels shown when the automation is edited. All of them must be here.
+texts:
+  "Last One Out - arm the alarm when everyone has left": "Last One Out - armar la alarma cuando todos se han ido"
+  ? |-
+    Arms your alarm in away mode once the last person has been gone for a few minutes. Works with any `alarm_control_panel`, or with your own script.
+
+    **It starts in simulation mode**: it writes what it would have done in the activity log and does not touch the alarm. Let it run for a week, compare with real life, then turn simulation off.
+
+    - It never disarms anything.
+    - A person whose location is unknown or unavailable is never counted as gone.
+    - A "someone is staying home" switch blocks arming.
+    - It never touches an alarm that is arming, pending or triggered.
+  : |-
+    Arma tu alarma en modo ausente unos minutos después de que se vaya la última persona. Funciona con cualquier entidad `alarm_control_panel` o con tu propio script.
+
+    **Empieza en modo simulación**: anota en la actividad lo que habría hecho y no toca la alarma. Déjalo funcionar una semana, compáralo con la realidad y después desactiva la simulación.
+
+    - Nunca desarma nada.
+    - Una persona cuya ubicación es desconocida o no está disponible nunca se considera ausente.
+    - Un interruptor «alguien se queda en casa» bloquea el armado.
+    - Nunca toca una alarma que se está armando, está pendiente o se ha disparado.
+  "Alarm panel": "Alarma"
+  "People": "Personas"
+  "Everyone who lives here. Someone who is missing from this list, or whose phone is not in Home Assistant, is invisible to this automation: use the switch below for them.": >-
+    Todas las personas que viven en casa. Quien falte en esta lista, o cuyo teléfono no esté en Home Assistant, es invisible para esta automatización: usa para esa persona el interruptor de más abajo.
+  "Delay after the last person leaves": "Espera tras la salida de la última persona"
+  "Everyone must be gone for this long without interruption. If somebody comes back, the countdown starts again from zero.": >-
+    Todos deben llevar fuera todo este tiempo sin interrupción. Si alguien vuelve, la cuenta empieza de nuevo desde cero.
+  "\"Someone is staying home\" switches": "Interruptores «alguien se queda en casa»"
+  "Arming is blocked unless all of these are off. Use a toggle helper for guests, a babysitter or a cleaner. A switch that is unavailable also blocks.": >-
+    El armado queda bloqueado mientras no estén todos apagados. Crea un ayudante de tipo interruptor para invitados, canguros o personal de limpieza. Un interruptor no disponible también bloquea.
+  "Simulation mode": "Modo simulación"
+  "On: only reports what it would have done. Off: really arms the alarm.": >-
+    Activado: solo informa de lo que habría hecho. Desactivado: arma la alarma de verdad.
+  "Arming": "Armado"
+  "Action that arms the alarm": "Acción que arma la alarma"
+  "By default, the standard \"arm away\" action on the panel above. Replace it if your alarm must be armed another way, for example with your own script, or add a `code` if your panel needs one. Never runs in simulation mode.": >-
+    Por defecto, la acción estándar de armado en modo ausente sobre la alarma de arriba. Sustitúyela si tu alarma se arma de otra manera, por ejemplo con tu propio script, o añade un `code` si tu alarma lo necesita. Nunca se ejecuta en modo simulación.
+  "Only arm from these states": "Armar solo desde estos estados"
+  "Add \"Armed home\" if you normally leave the alarm in home mode while you are in. Any other state is left alone.": >-
+    Añade «Armada en casa» si normalmente dejas la alarma en modo en casa mientras estás dentro. En cualquier otro estado, la alarma se deja como está.
+  "Disarmed": "Desarmada"
+  "Armed home": "Armada en casa"
+  "Armed night": "Armada noche"
+  "Armed custom bypass": "Armada personalizada"
+  "States that mean \"armed for an empty house\"": "Estados que significan «armada para una casa vacía»"
+  "Used to skip an alarm that is already armed and to check that arming worked.": >-
+    Sirve para omitir una alarma ya armada y para comprobar que el armado ha funcionado.
+  "Armed away": "Armada ausente"
+  "Armed vacation": "Armada de vacaciones"
+  "Time allowed for the panel to confirm": "Tiempo para que la alarma confirme"
+  "After this, arming is reported as failed.": "Pasado este tiempo, el armado se notifica como fallido."
+  "Time to wait for an unavailable panel": "Tiempo de espera si la alarma no está disponible"
+  "If the panel is unavailable when the countdown ends, wait this long for it to come back before reporting a failure.": >-
+    Si la alarma no está disponible al terminar la cuenta, tiempo que se espera a que vuelva antes de notificar un fallo.
+  "Extra checks": "Comprobaciones adicionales"
+  "Motion or occupancy sensors inside": "Sensores de movimiento o presencia en el interior"
+  "Optional. While one of them is on, the countdown starts again from zero. This is what catches somebody at home with a flat phone. Leave out sensors that a pet can trigger. An unavailable sensor is ignored.": >-
+    Opcional. Mientras uno de ellos esté activo, la cuenta empieza de nuevo desde cero. Es lo que permite detectar a alguien en casa con el teléfono sin batería. No incluyas sensores que pueda activar una mascota. Un sensor no disponible se ignora.
+  "Start a new countdown after a restart": "Reiniciar la cuenta tras un reinicio"
+  "If Home Assistant restarts while everyone is away and the alarm is not armed, count down again and arm. If off, a restart during the countdown means the alarm is not armed until the next departure.": >-
+    Si Home Assistant se reinicia mientras todos están fuera y la alarma no está armada, empieza la cuenta de nuevo y después arma. Si está desactivado, tras un reinicio durante la cuenta la alarma no se armará hasta la próxima salida.
+  "Reports": "Avisos"
+  "Extra action for reports": "Acción adicional para los avisos"
+  "Optional. Everything is always written in the activity log of this automation. Add an action here to also get a notification. You can use the variables `message` and `outcome` (`simulated`, `armed`, `failed`, `uncertain` or `skipped`).": >-
+    Opcional. Todo queda siempre anotado en la actividad de esta automatización. Añade aquí una acción para recibir también una notificación. Puedes usar las variables `message` y `outcome` (`simulated`: simulado, `armed`: armada, `failed`: fallo, `uncertain`: ubicación desconocida, `skipped`: nada hecho).
+  "Run the extra action for": "Ejecutar la acción adicional para"
+  "Simulated arming": "Armado simulado"
+  "Alarm armed": "Alarma armada"
+  "Arming failed": "Fallo del armado"
+  "Somebody's location is unknown": "Ubicación de una persona desconocida"
+  "Nothing done (blocked, or alarm in another state)": "Nada hecho (bloqueado o alarma en otro estado)"
+  minutes: minutos
+  seconds: segundos
+
+# Parts of the messages written by the automation. Keep the {{ ... }} as they are.
+messages:
+  "Everyone has been gone for {{ away_delay }} min: the alarm would have been armed now (it is {{ panel_state }}).": >-
+    Todos llevan fuera {{ away_delay }} min: la alarma se habría armado ahora (estado: {{ panel_state }}).
+  "Everyone has been gone for {{ away_delay }} min: alarm armed ({{ states(alarm_panel) }}).": >-
+    Todos llevan fuera {{ away_delay }} min: alarma armada ({{ states(alarm_panel) }}).
+  "NOT ARMED: everyone is gone, but the panel did not confirm (it is {{ states(alarm_panel) }}).": >-
+    NO ARMADA: todos están fuera, pero la alarma no ha confirmado (estado: {{ states(alarm_panel) }}).
+  "NOT ARMED: everyone is gone, but the panel is {{ panel_state }}.": >-
+    NO ARMADA: todos están fuera, pero el estado de la alarma es {{ panel_state }}.
+  "Not armed: nobody seems to be home, but the location of {{ unknown_people }} is not known.": >-
+    No armada: parece que no hay nadie en casa, pero se desconoce la ubicación de {{ unknown_people }}.
+  "Not armed: everyone is gone, but {{ blocked_by }}.": >-
+    No armada: todos están fuera, pero el armado está bloqueado ({{ blocked_by }}).
+  "Everyone is gone and the alarm is already {{ panel_state }}: nothing to do.": >-
+    Todos están fuera y la alarma ya está armada ({{ panel_state }}): nada que hacer.
+  "Everyone is gone, but the alarm is {{ panel_state }}: left alone.": >-
+    Todos están fuera, pero el estado de la alarma es {{ panel_state }}: se deja como está.
+  "' is '": "': '"
+  "'activity: '": "'actividad: '"
+  "Nothing to check again": "Nada que volver a comprobar"
+  "The normal countdown takes over": "La cuenta normal toma el relevo"
+  "Nothing to do": "Nada que hacer"

@@ -7,7 +7,10 @@
       "initial-version": "0.1.0",
       "bump-minor-pre-major": true,
       "extra-files": [
-        { "type": "generic", "path": "blueprints/automation/last_one_out/last_one_out.yaml" }
+        { "type": "generic", "path": "blueprints/automation/last_one_out/last_one_out.yaml" },
+        { "type": "generic", "path": "blueprints/automation/last_one_out/last_one_out_fr.yaml" },
+        { "type": "generic", "path": "blueprints/automation/last_one_out/last_one_out_de.yaml" },
+        { "type": "generic", "path": "blueprints/automation/last_one_out/last_one_out_es.yaml" }
       ],
       "changelog-sections": [
         { "type": "feat", "section": "New" },

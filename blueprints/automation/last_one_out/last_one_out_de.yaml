@@ -1,0 +1,360 @@
+# Generated from last_one_out.yaml and translations/de.yaml: do not edit.
+blueprint:
+  name: Last One Out - Alarm scharf schalten, wenn alle gegangen sind
+  description: |-
+    Schaltet deine Alarmanlage einige Minuten, nachdem die letzte Person gegangen ist, in den Abwesend-Modus. Funktioniert mit jeder `alarm_control_panel`-Entität oder mit deinem eigenen Skript.
+
+    **Startet im Simulationsmodus**: Der Blueprint schreibt in die Aktivität, was er getan hätte, und rührt die Alarmanlage nicht an. Lass ihn eine Woche laufen, vergleiche mit der Wirklichkeit und schalte die Simulation dann aus.
+
+    - Er schaltet die Alarmanlage niemals unscharf.
+    - Eine Person, deren Standort unbekannt oder nicht verfügbar ist, gilt nie als abwesend.
+    - Ein Schalter „Jemand bleibt zu Hause“ verhindert das Scharfschalten.
+    - Eine Alarmanlage, die gerade scharf schaltet, wartet oder ausgelöst hat, wird nie angerührt.
+  domain: automation
+  homeassistant:
+    min_version: 2024.10.0
+  input:
+    alarm_panel:
+      name: Alarmanlage
+      selector:
+        entity:
+          filter:
+            - domain: alarm_control_panel
+    people:
+      name: Personen
+      description: >-
+        Alle, die hier wohnen. Wer in dieser Liste fehlt oder wessen Telefon nicht in Home
+        Assistant ist, ist für diese Automation unsichtbar: Nutze dafür den Schalter weiter
+        unten.
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: person
+            - domain: device_tracker
+    away_delay:
+      name: Verzögerung, nachdem die letzte Person gegangen ist
+      description: >-
+        Alle müssen so lange ohne Unterbrechung weg sein. Kommt jemand zurück, beginnt die
+        Zeit wieder bei null.
+      default: 10
+      selector:
+        number:
+          min: 1
+          max: 60
+          unit_of_measurement: Minuten
+          mode: box
+    stay_home:
+      name: Schalter „Jemand bleibt zu Hause“
+      description: >-
+        Das Scharfschalten ist blockiert, solange nicht alle ausgeschaltet sind. Lege einen
+        Helfer vom Typ Schalter für Gäste, Babysitter oder die Reinigungskraft an. Ein nicht
+        verfügbarer Schalter blockiert ebenfalls.
+      default: []
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: input_boolean
+            - domain: binary_sensor
+            - domain: switch
+            - domain: schedule
+    simulation:
+      name: Simulationsmodus
+      description: >-
+        Ein: meldet nur, was getan worden wäre. Aus: schaltet die Alarmanlage wirklich scharf.
+      default: true
+      selector:
+        boolean: null
+    arming:
+      name: Scharfschalten
+      icon: mdi:shield-lock
+      collapsed: true
+      input:
+        arm_action:
+          name: Aktion, die die Alarmanlage scharf schaltet
+          description: >-
+            Standardmäßig die normale Aktion zum Scharfschalten im Abwesend-Modus für die
+            oben gewählte Alarmanlage. Ersetze sie, wenn deine Anlage anders scharf geschaltet
+            wird, zum Beispiel mit deinem eigenen Skript, oder ergänze einen `code`, wenn
+            deine Anlage einen braucht. Wird im Simulationsmodus nie ausgeführt.
+          default:
+            - action: alarm_control_panel.alarm_arm_away
+              target:
+                entity_id: '{{ alarm_panel }}'
+          selector:
+            action: null
+        arm_from:
+          name: Nur aus diesen Zuständen scharf schalten
+          description: >-
+            Füge „Aktiviert (Zuhause)“ hinzu, wenn deine Alarmanlage normalerweise im Zuhause-Modus
+            ist, während du da bist. In jedem anderen Zustand bleibt sie unverändert.
+          default:
+            - disarmed
+          selector:
+            select:
+              multiple: true
+              options:
+                - label: Deaktiviert
+                  value: disarmed
+                - label: Aktiviert (Zuhause)
+                  value: armed_home
+                - label: Aktiviert (Nacht)
+                  value: armed_night
+                - label: Aktiviert (Mit Bypass)
+                  value: armed_custom_bypass
+        armed_states:
+          name: Zustände, die „scharf für ein leeres Haus“ bedeuten
+          description: >-
+            Damit wird eine bereits scharfe Alarmanlage übersprungen und geprüft, ob das Scharfschalten
+            geklappt hat.
+          default:
+            - armed_away
+            - armed_vacation
+          selector:
+            select:
+              multiple: true
+              options:
+                - label: Aktiviert (Abwesend)
+                  value: armed_away
+                - label: Aktiviert (Urlaub)
+                  value: armed_vacation
+                - label: Aktiviert (Zuhause)
+                  value: armed_home
+                - label: Aktiviert (Nacht)
+                  value: armed_night
+                - label: Aktiviert (Mit Bypass)
+                  value: armed_custom_bypass
+        confirm_timeout:
+          name: Zeit für die Bestätigung durch die Alarmanlage
+          description: Danach wird das Scharfschalten als fehlgeschlagen gemeldet.
+          default: 60
+          selector:
+            number:
+              min: 5
+              max: 300
+              unit_of_measurement: Sekunden
+              mode: box
+        panel_wait:
+          name: Wartezeit bei nicht verfügbarer Alarmanlage
+          description: >-
+            Ist die Alarmanlage am Ende der Verzögerung nicht verfügbar, wird so lange auf
+            sie gewartet, bevor ein Fehler gemeldet wird.
+          default: 30
+          selector:
+            number:
+              min: 0
+              max: 240
+              unit_of_measurement: Minuten
+              mode: box
+    safety:
+      name: Zusätzliche Prüfungen
+      icon: mdi:motion-sensor
+      collapsed: true
+      input:
+        activity_sensors:
+          name: Bewegungs- oder Anwesenheitssensoren im Haus
+          description: >-
+            Optional. Solange einer davon aktiv ist, beginnt die Zeit wieder bei null. So
+            wird jemand bemerkt, der mit leerem Telefon zu Hause ist. Lass Sensoren weg, die
+            ein Haustier auslösen kann. Ein nicht verfügbarer Sensor wird ignoriert.
+          default: []
+          selector:
+            entity:
+              multiple: true
+              filter:
+                - domain: binary_sensor
+                  device_class:
+                    - motion
+                    - occupancy
+                    - presence
+        check_after_restart:
+          name: Verzögerung nach einem Neustart neu beginnen
+          description: >-
+            Wenn Home Assistant neu startet, während alle weg sind und die Alarmanlage nicht
+            scharf ist, beginnt die Verzögerung von vorn, danach wird scharf geschaltet. Wenn
+            ausgeschaltet, bleibt die Anlage nach einem Neustart während der Verzögerung bis
+            zum nächsten Weggehen unscharf.
+          default: true
+          selector:
+            boolean: null
+    reports:
+      name: Meldungen
+      icon: mdi:message-text
+      collapsed: true
+      input:
+        report_action:
+          name: Zusätzliche Aktion für Meldungen
+          description: >-
+            Optional. Alles wird immer in die Aktivität dieser Automation geschrieben. Füge
+            hier eine Aktion hinzu, um auch eine Benachrichtigung zu bekommen. Du kannst die
+            Variablen `message` und `outcome` verwenden (`simulated`: simuliert, `armed`:
+            scharf, `failed`: fehlgeschlagen, `uncertain`: Standort unbekannt, `skipped`:
+            nichts getan).
+          default: []
+          selector:
+            action: null
+        report_on:
+          name: Zusätzliche Aktion ausführen bei
+          default:
+            - simulated
+            - armed
+            - failed
+            - uncertain
+          selector:
+            select:
+              multiple: true
+              options:
+                - label: Simuliertem Scharfschalten
+                  value: simulated
+                - label: Alarmanlage scharf
+                  value: armed
+                - label: Scharfschalten fehlgeschlagen
+                  value: failed
+                - label: Standort einer Person unbekannt
+                  value: uncertain
+                - label: Nichts getan (blockiert oder Anlage in einem anderen Zustand)
+                  value: skipped
+mode: queued
+max: 10
+max_exceeded: silent
+trigger_variables:
+  people: !input 'people'
+  stay_home: !input 'stay_home'
+  activity_sensors: !input 'activity_sensors'
+  away_delay: !input 'away_delay'
+triggers:
+  - id: clear
+    trigger: template
+    value_template: |-
+      {{ people | count > 0
+         and people | map('states') | select('in', ['home', 'unknown', 'unavailable']) | list | count == 0
+         and stay_home | map('states') | reject('eq', 'off') | list | count == 0
+         and activity_sensors | select('is_state', 'on') | list | count == 0 }}
+    for:
+      minutes: !input 'away_delay'
+  - id: departed
+    trigger: template
+    value_template: |-
+      {{ people | count > 0
+         and people | map('states') | select('in', ['home', 'unknown', 'unavailable']) | list | count == 0 }}
+    for:
+      minutes: !input 'away_delay'
+  - id: uncertain
+    trigger: template
+    value_template: |-
+      {{ people | select('is_state', 'home') | list | count == 0
+         and people | map('states') | select('in', ['unknown', 'unavailable']) | list | count > 0 }}
+    for:
+      minutes: !input 'away_delay'
+  - id: restart
+    trigger: homeassistant
+    event: start
+  - id: reload
+    trigger: event
+    event_type: automation_reloaded
+variables:
+  blueprint_version: "0.1.0" # x-release-please-version
+  alarm_panel: !input 'alarm_panel'
+  simulation: !input 'simulation'
+  arm_from: !input 'arm_from'
+  armed_states: !input 'armed_states'
+  check_after_restart: !input 'check_after_restart'
+  report_on: !input 'report_on'
+  recheck: '{{ trigger.id | default('''') in [''restart'', ''reload''] }}'
+actions:
+  - if: '{{ recheck }}'
+    then:
+      - if: |-
+          {{ not check_after_restart
+             or (trigger.id == 'reload'
+                 and (now() - states[this.entity_id].last_changed).total_seconds() > 30) }}
+        then:
+          - stop: Nichts erneut zu prüfen
+      - variables:
+          unknown_at_start: >-
+            {{ people | map('states') | select('in', ['unknown', 'unavailable']) | list |
+            count }}
+      - wait_template: |-
+          {{ people | map('states') | select('in', ['unknown', 'unavailable']) | list | count != unknown_at_start
+             or people | select('is_state', 'home') | list | count > 0
+             or stay_home | map('states') | reject('eq', 'off') | list | count > 0
+             or activity_sensors | select('is_state', 'on') | list | count > 0 }}
+        timeout:
+          minutes: !input 'away_delay'
+        continue_on_timeout: true
+      - if: '{{ wait.completed }}'
+        then:
+          - stop: Die normale Verzögerung übernimmt
+  - if: |-
+      {{ (trigger.id | default('') == 'clear' or recheck)
+         and states(alarm_panel) in ['unknown', 'unavailable'] }}
+    then:
+      - wait_template: |-
+          {{ states(alarm_panel) not in ['unknown', 'unavailable']
+             or people | map('states') | select('in', ['home', 'unknown', 'unavailable']) | list | count > 0
+             or stay_home | map('states') | reject('eq', 'off') | list | count > 0
+             or activity_sensors | select('is_state', 'on') | list | count > 0 }}
+        timeout:
+          minutes: !input 'panel_wait'
+        continue_on_timeout: true
+  - variables:
+      panel_state: '{{ states(alarm_panel) }}'
+      unknown_people: |-
+        {% set ns = namespace(names=[]) %} {% for p in people if states(p) in ['unknown', 'unavailable'] %}
+          {% set ns.names = ns.names + [state_attr(p, 'friendly_name') or p] %}
+        {% endfor %} {{ ns.names | join(', ') }}
+      blocked_by: |-
+        {% set ns = namespace(names=[]) %} {% for e in stay_home if states(e) != 'off' %}
+          {% set ns.names = ns.names + [(state_attr(e, 'friendly_name') or e) ~ ': ' ~ states(e)] %}
+        {% endfor %} {% for e in activity_sensors if is_state(e, 'on') %}
+          {% set ns.names = ns.names + ['Aktivität: ' ~ (state_attr(e, 'friendly_name') or e)] %}
+        {% endfor %} {{ ns.names | join(', ') }}
+      decision: >-
+        {% set id = trigger.id | default('') %} {% if people | count == 0 or people | select('is_state',
+        'home') | list | count > 0 %}none {% elif unknown_people != '' %}{{ 'uncertain' if
+        id == 'uncertain' or recheck else 'none' }} {% elif blocked_by != '' %}{{ 'blocked'
+        if id == 'departed' else 'none' }} {% elif id != 'clear' and not recheck %}none {%
+        elif panel_state in ['unknown', 'unavailable'] %}no_panel {% elif panel_state in armed_states
+        %}{{ 'none' if recheck else 'already_armed' }} {% elif panel_state in ['arming', 'pending',
+        'triggered', 'disarming'] %}busy {% elif panel_state in arm_from %}arm {% else %}other_state{%
+        endif %}
+  - if: '{{ decision == ''none'' }}'
+    then:
+      - stop: Nichts zu tun
+  - if: '{{ decision == ''arm'' and not simulation }}'
+    then:
+      - sequence: !input 'arm_action'
+        continue_on_error: true
+      - wait_template: '{{ states(alarm_panel) in armed_states + [''arming''] }}'
+        timeout:
+          seconds: !input 'confirm_timeout'
+        continue_on_timeout: true
+  - variables:
+      outcome: >-
+        {% if decision == 'arm' and simulation %}simulated {% elif decision == 'arm' %}{{
+        'armed' if states(alarm_panel) in armed_states + ['arming'] else 'failed' }} {% elif
+        decision == 'no_panel' %}failed {% elif decision == 'uncertain' %}uncertain {% else
+        %}skipped{% endif %}
+      message: >-
+        {{ '[Simulation] ' if simulation else '' }} {%- if outcome == 'simulated' %}Seit {{
+        away_delay }} min sind alle weg: Die Alarmanlage wäre jetzt scharf geschaltet worden
+        (Zustand: {{ panel_state }}). {%- elif outcome == 'armed' %}Seit {{ away_delay }}
+        min sind alle weg: Alarmanlage scharf ({{ states(alarm_panel) }}). {%- elif decision
+        == 'arm' %}NICHT SCHARF: Alle sind weg, aber die Alarmanlage hat nicht bestätigt (Zustand:
+        {{ states(alarm_panel) }}). {%- elif decision == 'no_panel' %}NICHT SCHARF: Alle sind
+        weg, aber der Zustand der Alarmanlage ist {{ panel_state }}. {%- elif decision ==
+        'uncertain' %}Nicht scharf: Niemand scheint zu Hause zu sein, aber der Standort ist
+        nicht bekannt von: {{ unknown_people }}. {%- elif decision == 'blocked' %}Nicht scharf:
+        Alle sind weg, aber das Scharfschalten ist blockiert ({{ blocked_by }}). {%- elif
+        decision == 'already_armed' %}Alle sind weg und die Alarmanlage ist bereits scharf
+        ({{ panel_state }}): nichts zu tun. {%- else %}Alle sind weg, aber der Zustand der
+        Alarmanlage ist {{ panel_state }}: unverändert gelassen. {%- endif %}
+  - action: logbook.log
+    continue_on_error: true
+    data:
+      name: '{{ this.attributes.friendly_name | default(''Last One Out'', true) }}'
+      message: '{{ message }}'
+      entity_id: '{{ this.entity_id }}'
+  - if: '{{ outcome in report_on }}'
+    then: !input 'report_action'

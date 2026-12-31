@@ -1,0 +1,356 @@
+# Generated from last_one_out.yaml and translations/fr.yaml: do not edit.
+blueprint:
+  name: Last One Out - armer l'alarme quand tout le monde est parti
+  description: |-
+    Arme votre alarme en mode absent quelques minutes après le départ de la dernière personne. Fonctionne avec toute entité `alarm_control_panel`, ou avec votre propre script.
+
+    **Il démarre en mode simulation** : il note dans l'activité ce qu'il aurait fait et ne touche pas à l'alarme. Laissez-le tourner une semaine, comparez avec la réalité, puis désactivez la simulation.
+
+    - Il ne désarme jamais rien.
+    - Une personne dont la position est inconnue ou indisponible n'est jamais considérée comme partie.
+    - Un interrupteur « quelqu'un reste à la maison » bloque l'armement.
+    - Il ne touche jamais à une alarme en cours d'armement, en attente ou déclenchée.
+  domain: automation
+  homeassistant:
+    min_version: 2024.10.0
+  input:
+    alarm_panel:
+      name: Alarme
+      selector:
+        entity:
+          filter:
+            - domain: alarm_control_panel
+    people:
+      name: Personnes
+      description: >-
+        Toutes les personnes du foyer. Une personne absente de cette liste, ou dont le téléphone
+        n'est pas dans Home Assistant, est invisible pour cette automatisation : utilisez
+        pour elle l'interrupteur ci-dessous.
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: person
+            - domain: device_tracker
+    away_delay:
+      name: Délai après le départ de la dernière personne
+      description: >-
+        Tout le monde doit être parti pendant tout ce temps, sans interruption. Si quelqu'un
+        revient, le délai repart de zéro.
+      default: 10
+      selector:
+        number:
+          min: 1
+          max: 60
+          unit_of_measurement: minutes
+          mode: box
+    stay_home:
+      name: Interrupteurs « quelqu'un reste à la maison »
+      description: >-
+        L'armement est bloqué tant qu'ils ne sont pas tous éteints. Créez une entrée de type
+        interrupteur pour des invités, une garde d'enfants ou une aide ménagère. Un interrupteur
+        indisponible bloque aussi.
+      default: []
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: input_boolean
+            - domain: binary_sensor
+            - domain: switch
+            - domain: schedule
+    simulation:
+      name: Mode simulation
+      description: >-
+        Activé : signale seulement ce qui aurait été fait. Désactivé : arme vraiment l'alarme.
+      default: true
+      selector:
+        boolean: null
+    arming:
+      name: Armement
+      icon: mdi:shield-lock
+      collapsed: true
+      input:
+        arm_action:
+          name: Action qui arme l'alarme
+          description: >-
+            Par défaut, l'action standard d'armement en mode absent sur l'alarme ci-dessus.
+            Remplacez-la si votre alarme s'arme autrement, par exemple avec votre propre script,
+            ou ajoutez un `code` si votre alarme en demande un. Jamais exécutée en mode simulation.
+          default:
+            - action: alarm_control_panel.alarm_arm_away
+              target:
+                entity_id: '{{ alarm_panel }}'
+          selector:
+            action: null
+        arm_from:
+          name: Armer seulement depuis ces états
+          description: >-
+            Ajoutez « Activée (présence) » si vous laissez d'habitude l'alarme en mode maison
+            quand vous êtes là. Dans tout autre état, l'alarme est laissée telle quelle.
+          default:
+            - disarmed
+          selector:
+            select:
+              multiple: true
+              options:
+                - label: Désactivée
+                  value: disarmed
+                - label: Activée (présence)
+                  value: armed_home
+                - label: Activée (nuit)
+                  value: armed_night
+                - label: Activée (exception personnalisée)
+                  value: armed_custom_bypass
+        armed_states:
+          name: États qui signifient « armée pour une maison vide »
+          description: >-
+            Sert à ignorer une alarme déjà armée et à vérifier que l'armement a réussi.
+          default:
+            - armed_away
+            - armed_vacation
+          selector:
+            select:
+              multiple: true
+              options:
+                - label: Activée (absence)
+                  value: armed_away
+                - label: Activée (vacances)
+                  value: armed_vacation
+                - label: Activée (présence)
+                  value: armed_home
+                - label: Activée (nuit)
+                  value: armed_night
+                - label: Activée (exception personnalisée)
+                  value: armed_custom_bypass
+        confirm_timeout:
+          name: Temps laissé à l'alarme pour confirmer
+          description: Au-delà, l'armement est signalé comme un échec.
+          default: 60
+          selector:
+            number:
+              min: 5
+              max: 300
+              unit_of_measurement: secondes
+              mode: box
+        panel_wait:
+          name: Temps d'attente si l'alarme est indisponible
+          description: >-
+            Si l'alarme est indisponible à la fin du délai, temps pendant lequel attendre
+            son retour avant de signaler un échec.
+          default: 30
+          selector:
+            number:
+              min: 0
+              max: 240
+              unit_of_measurement: minutes
+              mode: box
+    safety:
+      name: Contrôles supplémentaires
+      icon: mdi:motion-sensor
+      collapsed: true
+      input:
+        activity_sensors:
+          name: Capteurs de mouvement ou de présence à l'intérieur
+          description: >-
+            Facultatif. Tant que l'un d'eux est actif, le délai repart de zéro. C'est ce qui
+            permet de repérer quelqu'un à la maison avec un téléphone déchargé. N'ajoutez
+            pas de capteur qu'un animal peut déclencher. Un capteur indisponible est ignoré.
+          default: []
+          selector:
+            entity:
+              multiple: true
+              filter:
+                - domain: binary_sensor
+                  device_class:
+                    - motion
+                    - occupancy
+                    - presence
+        check_after_restart:
+          name: Relancer le délai après un redémarrage
+          description: >-
+            Si Home Assistant redémarre alors que tout le monde est parti et que l'alarme
+            n'est pas armée, recommence le délai puis arme. Si désactivé, un redémarrage pendant
+            le délai signifie que l'alarme ne sera pas armée avant le prochain départ.
+          default: true
+          selector:
+            boolean: null
+    reports:
+      name: Rapports
+      icon: mdi:message-text
+      collapsed: true
+      input:
+        report_action:
+          name: Action supplémentaire pour les rapports
+          description: >-
+            Facultatif. Tout est toujours noté dans l'activité de cette automatisation. Ajoutez
+            une action ici pour recevoir aussi une notification. Vous pouvez utiliser les
+            variables `message` et `outcome` (`simulated` : simulé, `armed` : armé, `failed`
+            : échec, `uncertain` : position inconnue, `skipped` : rien fait).
+          default: []
+          selector:
+            action: null
+        report_on:
+          name: Exécuter l'action supplémentaire pour
+          default:
+            - simulated
+            - armed
+            - failed
+            - uncertain
+          selector:
+            select:
+              multiple: true
+              options:
+                - label: Armement simulé
+                  value: simulated
+                - label: Alarme armée
+                  value: armed
+                - label: Échec de l'armement
+                  value: failed
+                - label: Position d'une personne inconnue
+                  value: uncertain
+                - label: Rien fait (bloqué, ou alarme dans un autre état)
+                  value: skipped
+mode: queued
+max: 10
+max_exceeded: silent
+trigger_variables:
+  people: !input 'people'
+  stay_home: !input 'stay_home'
+  activity_sensors: !input 'activity_sensors'
+  away_delay: !input 'away_delay'
+triggers:
+  - id: clear
+    trigger: template
+    value_template: |-
+      {{ people | count > 0
+         and people | map('states') | select('in', ['home', 'unknown', 'unavailable']) | list | count == 0
+         and stay_home | map('states') | reject('eq', 'off') | list | count == 0
+         and activity_sensors | select('is_state', 'on') | list | count == 0 }}
+    for:
+      minutes: !input 'away_delay'
+  - id: departed
+    trigger: template
+    value_template: |-
+      {{ people | count > 0
+         and people | map('states') | select('in', ['home', 'unknown', 'unavailable']) | list | count == 0 }}
+    for:
+      minutes: !input 'away_delay'
+  - id: uncertain
+    trigger: template
+    value_template: |-
+      {{ people | select('is_state', 'home') | list | count == 0
+         and people | map('states') | select('in', ['unknown', 'unavailable']) | list | count > 0 }}
+    for:
+      minutes: !input 'away_delay'
+  - id: restart
+    trigger: homeassistant
+    event: start
+  - id: reload
+    trigger: event
+    event_type: automation_reloaded
+variables:
+  blueprint_version: "0.1.0" # x-release-please-version
+  alarm_panel: !input 'alarm_panel'
+  simulation: !input 'simulation'
+  arm_from: !input 'arm_from'
+  armed_states: !input 'armed_states'
+  check_after_restart: !input 'check_after_restart'
+  report_on: !input 'report_on'
+  recheck: '{{ trigger.id | default('''') in [''restart'', ''reload''] }}'
+actions:
+  - if: '{{ recheck }}'
+    then:
+      - if: |-
+          {{ not check_after_restart
+             or (trigger.id == 'reload'
+                 and (now() - states[this.entity_id].last_changed).total_seconds() > 30) }}
+        then:
+          - stop: Rien à revérifier
+      - variables:
+          unknown_at_start: >-
+            {{ people | map('states') | select('in', ['unknown', 'unavailable']) | list |
+            count }}
+      - wait_template: |-
+          {{ people | map('states') | select('in', ['unknown', 'unavailable']) | list | count != unknown_at_start
+             or people | select('is_state', 'home') | list | count > 0
+             or stay_home | map('states') | reject('eq', 'off') | list | count > 0
+             or activity_sensors | select('is_state', 'on') | list | count > 0 }}
+        timeout:
+          minutes: !input 'away_delay'
+        continue_on_timeout: true
+      - if: '{{ wait.completed }}'
+        then:
+          - stop: Le délai normal prend le relais
+  - if: |-
+      {{ (trigger.id | default('') == 'clear' or recheck)
+         and states(alarm_panel) in ['unknown', 'unavailable'] }}
+    then:
+      - wait_template: |-
+          {{ states(alarm_panel) not in ['unknown', 'unavailable']
+             or people | map('states') | select('in', ['home', 'unknown', 'unavailable']) | list | count > 0
+             or stay_home | map('states') | reject('eq', 'off') | list | count > 0
+             or activity_sensors | select('is_state', 'on') | list | count > 0 }}
+        timeout:
+          minutes: !input 'panel_wait'
+        continue_on_timeout: true
+  - variables:
+      panel_state: '{{ states(alarm_panel) }}'
+      unknown_people: |-
+        {% set ns = namespace(names=[]) %} {% for p in people if states(p) in ['unknown', 'unavailable'] %}
+          {% set ns.names = ns.names + [state_attr(p, 'friendly_name') or p] %}
+        {% endfor %} {{ ns.names | join(', ') }}
+      blocked_by: |-
+        {% set ns = namespace(names=[]) %} {% for e in stay_home if states(e) != 'off' %}
+          {% set ns.names = ns.names + [(state_attr(e, 'friendly_name') or e) ~ ' : ' ~ states(e)] %}
+        {% endfor %} {% for e in activity_sensors if is_state(e, 'on') %}
+          {% set ns.names = ns.names + ['activité : ' ~ (state_attr(e, 'friendly_name') or e)] %}
+        {% endfor %} {{ ns.names | join(', ') }}
+      decision: >-
+        {% set id = trigger.id | default('') %} {% if people | count == 0 or people | select('is_state',
+        'home') | list | count > 0 %}none {% elif unknown_people != '' %}{{ 'uncertain' if
+        id == 'uncertain' or recheck else 'none' }} {% elif blocked_by != '' %}{{ 'blocked'
+        if id == 'departed' else 'none' }} {% elif id != 'clear' and not recheck %}none {%
+        elif panel_state in ['unknown', 'unavailable'] %}no_panel {% elif panel_state in armed_states
+        %}{{ 'none' if recheck else 'already_armed' }} {% elif panel_state in ['arming', 'pending',
+        'triggered', 'disarming'] %}busy {% elif panel_state in arm_from %}arm {% else %}other_state{%
+        endif %}
+  - if: '{{ decision == ''none'' }}'
+    then:
+      - stop: Rien à faire
+  - if: '{{ decision == ''arm'' and not simulation }}'
+    then:
+      - sequence: !input 'arm_action'
+        continue_on_error: true
+      - wait_template: '{{ states(alarm_panel) in armed_states + [''arming''] }}'
+        timeout:
+          seconds: !input 'confirm_timeout'
+        continue_on_timeout: true
+  - variables:
+      outcome: >-
+        {% if decision == 'arm' and simulation %}simulated {% elif decision == 'arm' %}{{
+        'armed' if states(alarm_panel) in armed_states + ['arming'] else 'failed' }} {% elif
+        decision == 'no_panel' %}failed {% elif decision == 'uncertain' %}uncertain {% else
+        %}skipped{% endif %}
+      message: >-
+        {{ '[Simulation] ' if simulation else '' }} {%- if outcome == 'simulated' %}Tout le
+        monde est parti depuis {{ away_delay }} min : l'alarme aurait été armée maintenant
+        (état : {{ panel_state }}). {%- elif outcome == 'armed' %}Tout le monde est parti
+        depuis {{ away_delay }} min : alarme armée ({{ states(alarm_panel) }}). {%- elif decision
+        == 'arm' %}NON ARMÉE : tout le monde est parti, mais l'alarme n'a pas confirmé (état
+        : {{ states(alarm_panel) }}). {%- elif decision == 'no_panel' %}NON ARMÉE : tout le
+        monde est parti, mais l'état de l'alarme est {{ panel_state }}. {%- elif decision
+        == 'uncertain' %}Non armée : personne ne semble être à la maison, mais la position
+        de {{ unknown_people }} est inconnue. {%- elif decision == 'blocked' %}Non armée :
+        tout le monde est parti, mais armement bloqué ({{ blocked_by }}). {%- elif decision
+        == 'already_armed' %}Tout le monde est parti et l'alarme est déjà armée ({{ panel_state
+        }}) : rien à faire. {%- else %}Tout le monde est parti, mais l'état de l'alarme est
+        {{ panel_state }} : laissée telle quelle. {%- endif %}
+  - action: logbook.log
+    continue_on_error: true
+    data:
+      name: '{{ this.attributes.friendly_name | default(''Last One Out'', true) }}'
+      message: '{{ message }}'
+      entity_id: '{{ this.entity_id }}'
+  - if: '{{ outcome in report_on }}'
+    then: !input 'report_action'

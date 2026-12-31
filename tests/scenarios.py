@@ -191,7 +191,7 @@ async def test_switch_on_blocks_until_turned_off(house: House):
     house.everyone_leaves()
     await house.wait_countdown()
     house.expect(arm_calls=0, reports=[], log_lines=1)
-    assert "Someone stays is on" in house.log[0]
+    assert "Someone stays" in house.log[0]
 
     await house.stay_home(False)
     await house.wait_most_of_countdown()
@@ -223,7 +223,7 @@ async def test_activity_inside_restarts_the_countdown(house: House):
     house.set_state(MOTION, "on")
     await house.wait(DELAY)
     house.expect(arm_calls=0, reports=[], log_lines=1)
-    assert "activity" in house.log[0]
+    assert MOTION in house.log[0]
 
     house.set_state(MOTION, "off")
     await house.wait_most_of_countdown()

@@ -1,0 +1,102 @@
+# German version of the blueprint. After a change, run: python translations/build.py
+
+# Names, descriptions and labels shown when the automation is edited. All of them must be here.
+texts:
+  "Last One Out - arm the alarm when everyone has left": >-
+    Last One Out - Alarm scharf schalten, wenn alle gegangen sind
+  ? |-
+    Arms your alarm in away mode once the last person has been gone for a few minutes. Works with any `alarm_control_panel`, or with your own script.
+
+    **It starts in simulation mode**: it writes what it would have done in the activity log and does not touch the alarm. Let it run for a week, compare with real life, then turn simulation off.
+
+    - It never disarms anything.
+    - A person whose location is unknown or unavailable is never counted as gone.
+    - A "someone is staying home" switch blocks arming.
+    - It never touches an alarm that is arming, pending or triggered.
+  : |-
+    Schaltet deine Alarmanlage einige Minuten, nachdem die letzte Person gegangen ist, in den Abwesend-Modus. Funktioniert mit jeder `alarm_control_panel`-Entität oder mit deinem eigenen Skript.
+
+    **Startet im Simulationsmodus**: Der Blueprint schreibt in die Aktivität, was er getan hätte, und rührt die Alarmanlage nicht an. Lass ihn eine Woche laufen, vergleiche mit der Wirklichkeit und schalte die Simulation dann aus.
+
+    - Er schaltet die Alarmanlage niemals unscharf.
+    - Eine Person, deren Standort unbekannt oder nicht verfügbar ist, gilt nie als abwesend.
+    - Ein Schalter „Jemand bleibt zu Hause“ verhindert das Scharfschalten.
+    - Eine Alarmanlage, die gerade scharf schaltet, wartet oder ausgelöst hat, wird nie angerührt.
+  "Alarm panel": "Alarmanlage"
+  "People": "Personen"
+  "Everyone who lives here. Someone who is missing from this list, or whose phone is not in Home Assistant, is invisible to this automation: use the switch below for them.": >-
+    Alle, die hier wohnen. Wer in dieser Liste fehlt oder wessen Telefon nicht in Home Assistant ist, ist für diese Automation unsichtbar: Nutze dafür den Schalter weiter unten.
+  "Delay after the last person leaves": "Verzögerung, nachdem die letzte Person gegangen ist"
+  "Everyone must be gone for this long without interruption. If somebody comes back, the countdown starts again from zero.": >-
+    Alle müssen so lange ohne Unterbrechung weg sein. Kommt jemand zurück, beginnt die Zeit wieder bei null.
+  "\"Someone is staying home\" switches": "Schalter „Jemand bleibt zu Hause“"
+  "Arming is blocked unless all of these are off. Use a toggle helper for guests, a babysitter or a cleaner. A switch that is unavailable also blocks.": >-
+    Das Scharfschalten ist blockiert, solange nicht alle ausgeschaltet sind. Lege einen Helfer vom Typ Schalter für Gäste, Babysitter oder die Reinigungskraft an. Ein nicht verfügbarer Schalter blockiert ebenfalls.
+  "Simulation mode": "Simulationsmodus"
+  "On: only reports what it would have done. Off: really arms the alarm.": >-
+    Ein: meldet nur, was getan worden wäre. Aus: schaltet die Alarmanlage wirklich scharf.
+  "Arming": "Scharfschalten"
+  "Action that arms the alarm": "Aktion, die die Alarmanlage scharf schaltet"
+  "By default, the standard \"arm away\" action on the panel above. Replace it if your alarm must be armed another way, for example with your own script, or add a `code` if your panel needs one. Never runs in simulation mode.": >-
+    Standardmäßig die normale Aktion zum Scharfschalten im Abwesend-Modus für die oben gewählte Alarmanlage. Ersetze sie, wenn deine Anlage anders scharf geschaltet wird, zum Beispiel mit deinem eigenen Skript, oder ergänze einen `code`, wenn deine Anlage einen braucht. Wird im Simulationsmodus nie ausgeführt.
+  "Only arm from these states": "Nur aus diesen Zuständen scharf schalten"
+  "Add \"Armed home\" if you normally leave the alarm in home mode while you are in. Any other state is left alone.": >-
+    Füge „Aktiviert (Zuhause)“ hinzu, wenn deine Alarmanlage normalerweise im Zuhause-Modus ist, während du da bist. In jedem anderen Zustand bleibt sie unverändert.
+  "Disarmed": "Deaktiviert"
+  "Armed home": "Aktiviert (Zuhause)"
+  "Armed night": "Aktiviert (Nacht)"
+  "Armed custom bypass": "Aktiviert (Mit Bypass)"
+  "States that mean \"armed for an empty house\"": "Zustände, die „scharf für ein leeres Haus“ bedeuten"
+  "Used to skip an alarm that is already armed and to check that arming worked.": >-
+    Damit wird eine bereits scharfe Alarmanlage übersprungen und geprüft, ob das Scharfschalten geklappt hat.
+  "Armed away": "Aktiviert (Abwesend)"
+  "Armed vacation": "Aktiviert (Urlaub)"
+  "Time allowed for the panel to confirm": "Zeit für die Bestätigung durch die Alarmanlage"
+  "After this, arming is reported as failed.": "Danach wird das Scharfschalten als fehlgeschlagen gemeldet."
+  "Time to wait for an unavailable panel": "Wartezeit bei nicht verfügbarer Alarmanlage"
+  "If the panel is unavailable when the countdown ends, wait this long for it to come back before reporting a failure.": >-
+    Ist die Alarmanlage am Ende der Verzögerung nicht verfügbar, wird so lange auf sie gewartet, bevor ein Fehler gemeldet wird.
+  "Extra checks": "Zusätzliche Prüfungen"
+  "Motion or occupancy sensors inside": "Bewegungs- oder Anwesenheitssensoren im Haus"
+  "Optional. While one of them is on, the countdown starts again from zero. This is what catches somebody at home with a flat phone. Leave out sensors that a pet can trigger. An unavailable sensor is ignored.": >-
+    Optional. Solange einer davon aktiv ist, beginnt die Zeit wieder bei null. So wird jemand bemerkt, der mit leerem Telefon zu Hause ist. Lass Sensoren weg, die ein Haustier auslösen kann. Ein nicht verfügbarer Sensor wird ignoriert.
+  "Start a new countdown after a restart": "Verzögerung nach einem Neustart neu beginnen"
+  "If Home Assistant restarts while everyone is away and the alarm is not armed, count down again and arm. If off, a restart during the countdown means the alarm is not armed until the next departure.": >-
+    Wenn Home Assistant neu startet, während alle weg sind und die Alarmanlage nicht scharf ist, beginnt die Verzögerung von vorn, danach wird scharf geschaltet. Wenn ausgeschaltet, bleibt die Anlage nach einem Neustart während der Verzögerung bis zum nächsten Weggehen unscharf.
+  "Reports": "Meldungen"
+  "Extra action for reports": "Zusätzliche Aktion für Meldungen"
+  "Optional. Everything is always written in the activity log of this automation. Add an action here to also get a notification. You can use the variables `message` and `outcome` (`simulated`, `armed`, `failed`, `uncertain` or `skipped`).": >-
+    Optional. Alles wird immer in die Aktivität dieser Automation geschrieben. Füge hier eine Aktion hinzu, um auch eine Benachrichtigung zu bekommen. Du kannst die Variablen `message` und `outcome` verwenden (`simulated`: simuliert, `armed`: scharf, `failed`: fehlgeschlagen, `uncertain`: Standort unbekannt, `skipped`: nichts getan).
+  "Run the extra action for": "Zusätzliche Aktion ausführen bei"
+  "Simulated arming": "Simuliertem Scharfschalten"
+  "Alarm armed": "Alarmanlage scharf"
+  "Arming failed": "Scharfschalten fehlgeschlagen"
+  "Somebody's location is unknown": "Standort einer Person unbekannt"
+  "Nothing done (blocked, or alarm in another state)": >-
+    Nichts getan (blockiert oder Anlage in einem anderen Zustand)
+  minutes: Minuten
+  seconds: Sekunden
+
+# Parts of the messages written by the automation. Keep the {{ ... }} as they are.
+messages:
+  "Everyone has been gone for {{ away_delay }} min: the alarm would have been armed now (it is {{ panel_state }}).": >-
+    Seit {{ away_delay }} min sind alle weg: Die Alarmanlage wäre jetzt scharf geschaltet worden (Zustand: {{ panel_state }}).
+  "Everyone has been gone for {{ away_delay }} min: alarm armed ({{ states(alarm_panel) }}).": >-
+    Seit {{ away_delay }} min sind alle weg: Alarmanlage scharf ({{ states(alarm_panel) }}).
+  "NOT ARMED: everyone is gone, but the panel did not confirm (it is {{ states(alarm_panel) }}).": >-
+    NICHT SCHARF: Alle sind weg, aber die Alarmanlage hat nicht bestätigt (Zustand: {{ states(alarm_panel) }}).
+  "NOT ARMED: everyone is gone, but the panel is {{ panel_state }}.": >-
+    NICHT SCHARF: Alle sind weg, aber der Zustand der Alarmanlage ist {{ panel_state }}.
+  "Not armed: nobody seems to be home, but the location of {{ unknown_people }} is not known.": >-
+    Nicht scharf: Niemand scheint zu Hause zu sein, aber der Standort ist nicht bekannt von: {{ unknown_people }}.
+  "Not armed: everyone is gone, but {{ blocked_by }}.": >-
+    Nicht scharf: Alle sind weg, aber das Scharfschalten ist blockiert ({{ blocked_by }}).
+  "Everyone is gone and the alarm is already {{ panel_state }}: nothing to do.": >-
+    Alle sind weg und die Alarmanlage ist bereits scharf ({{ panel_state }}): nichts zu tun.
+  "Everyone is gone, but the alarm is {{ panel_state }}: left alone.": >-
+    Alle sind weg, aber der Zustand der Alarmanlage ist {{ panel_state }}: unverändert gelassen.
+  "' is '": "': '"
+  "'activity: '": "'Aktivität: '"
+  "Nothing to check again": "Nichts erneut zu prüfen"
+  "The normal countdown takes over": "Die normale Verzögerung übernimmt"
+  "Nothing to do": "Nichts zu tun"
