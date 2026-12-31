@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/druelle-mobile/ha-last-one-out/compare/v0.1.0...v0.2.0) (2026-12-31)
+
+
+### New
+
+* add French, German and Spanish versions ([e982305](https://github.com/druelle-mobile/ha-last-one-out/commit/e98230544fba6ef57861cdf1ae364b8b5e32ee08))
+
 ## 0.1.0 (2026-12-31)
 
 
