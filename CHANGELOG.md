@@ -3,9 +3,36 @@
 ## [0.2.0](https://github.com/druelle-mobile/ha-last-one-out/compare/v0.1.0...v0.2.0) (2026-12-31)
 
 
+The blueprint now exists in four languages. It works exactly as in 0.1.0: only the texts are new.
+
 ### New
 
-* add French, German and Spanish versions ([e982305](https://github.com/druelle-mobile/ha-last-one-out/commit/e98230544fba6ef57861cdf1ae364b8b5e32ee08))
+* The blueprint in French, German and Spanish: settings, descriptions and the messages in the activity log. There is one file per language, because Home Assistant cannot translate a blueprint.
+* A guide in each language: [Français](https://github.com/druelle-mobile/ha-last-one-out/blob/main/docs/README.fr.md), [Deutsch](https://github.com/druelle-mobile/ha-last-one-out/blob/main/docs/README.de.md), [Español](https://github.com/druelle-mobile/ha-last-one-out/blob/main/docs/README.es.md).
+* Screenshots of the settings and of the activity log after a simulated arming.
+
+### Fixes
+
+* The guide gives the right place to reload automations in recent versions of Home Assistant: **Settings > Tools > YAML**.
+
+### Which file to take
+
+| Language | File |
+| --- | --- |
+| English | `last_one_out.yaml` |
+| Français | `last_one_out_fr.yaml` |
+| Deutsch | `last_one_out_de.yaml` |
+| Español | `last_one_out_es.yaml` |
+
+To change the language of an existing automation, add the new file, reload the automations, then edit the automation as YAML and replace the file name in `path`. The settings are the same in every language, so they are kept.
+
+### Known limits
+
+* The German and Spanish texts have not been reviewed by native speakers. Corrections are welcome.
+* The state of the alarm stays in English in the messages, for example `disarmed`.
+* Not yet tried with a real alarm. The scenarios run in a real Home Assistant core with a simulated panel.
+
+Needs Home Assistant 2024.10 or later. Tested in English with 2024.10.0 and 2026.12.4, and in the other languages with 2026.12.4.
 
 ## 0.1.0 (2026-12-31)
 
