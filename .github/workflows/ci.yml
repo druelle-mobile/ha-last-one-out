@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Python
+        run: |
+          pipx run --spec "$(cat tests/requirements-lint.txt)" ruff check tests
+          pipx run --spec "$(cat tests/requirements-lint.txt)" ruff format --check tests
+      - name: Scripts
+        run: shellcheck tests/*.sh .github/weekly/*.sh
+      - name: Weekly update (dry run)
+        run: tests/weekly.sh
+
+  scenarios:
+    name: Scenarios (${{ matrix.version }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [oldest, current]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The oldest version is the min_version of the blueprint. The current one is updated by weekly.yml.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.version == 'oldest' && '3.12' || '' }}
+          python-version-file: ${{ matrix.version == 'current' && 'tests/.python-version' || '' }}
+      - name: Install Home Assistant (oldest)
+        if: matrix.version == 'oldest'
+        run: |
+          version=$(sed -n 's/^ *min_version: //p' blueprints/automation/last_one_out/last_one_out.yaml)
+          # josepy 2 removed something that this release still uses.
+          tests/install.sh "homeassistant==$version" "josepy<2"
+      - name: Install Home Assistant (current)
+        if: matrix.version == 'current'
+        run: tests/install.sh "$(cat tests/requirements.txt)"
+      - name: Run the scenarios
+        run: python tests/run.py --jobs 4

@@ -1,8 +1,8 @@
 """Run the scenarios, each in its own process.
 
-    python tests/run.py                 all of them
-    python tests/run.py restart         only those with "restart" in their name
-    python tests/run.py --jobs 4        fewer at the same time (slow computer)
+python tests/run.py                 all of them
+python tests/run.py restart         only those with "restart" in their name
+python tests/run.py --jobs 4        fewer at the same time (slow computer)
 """
 
 import argparse
@@ -31,7 +31,7 @@ async def run_one(name: str, blueprint: Path) -> bool:
         try:
             await getattr(scenarios, name)(house)
             assert not house.disarm_calls, "the alarm was disarmed"
-        except Exception:
+        except Exception:  # noqa: BLE001 - any error is a failed scenario
             traceback.print_exc()
             return False
         finally:
@@ -41,7 +41,9 @@ async def run_one(name: str, blueprint: Path) -> bool:
 
 def run_in_process(name: str, blueprint: Path) -> bool:
     command = [sys.executable, __file__, "--one", name, "--blueprint", str(blueprint)]
-    result = subprocess.run(command, capture_output=True, text=True, errors="replace")
+    result = subprocess.run(
+        command, check=False, capture_output=True, text=True, errors="replace"
+    )
     passed = result.returncode == 0
     print("PASS" if passed else "FAIL", name, flush=True)
     if not passed:

@@ -1,5 +1,7 @@
 # Last One Out
 
+[![CI](https://github.com/druelle-mobile/ha-last-one-out/actions/workflows/ci.yml/badge.svg)](https://github.com/druelle-mobile/ha-last-one-out/actions/workflows/ci.yml)
+
 *Last one out arms the alarm.*
 
 A Home Assistant automation blueprint that arms your alarm in away mode a few minutes after the last person has gone. It works with any `alarm_control_panel` entity, or with your own script.
@@ -100,11 +102,15 @@ The variable `outcome` is `simulated`, `armed`, `failed`, `uncertain` or `skippe
 - **Pets** can trigger motion sensors and prevent arming. Leave those sensors out.
 - **This is a convenience, not a guarantee.** Check that your alarm is armed when it matters.
 
-## Tests
+## Updating
+
+Home Assistant does not update blueprints on its own. Replace the file with the one attached to the [latest release](https://github.com/druelle-mobile/ha-last-one-out/releases/latest), then reload the automations. Your settings are kept. The installed version is `blueprint_version` in the automation's traces, under **Changed variables**.
+
+## Development
 
 The scenarios in [`tests/scenarios.py`](tests/scenarios.py) run the blueprint in a real, throwaway Home Assistant core with shortened delays. They cover departures, returns, lost trackers, restarts, guests and panel problems. They do not connect to your Home Assistant and need no hardware.
 
-You need the Python version required by that Home Assistant release (3.14 for 2026.12), preferably in a virtual environment:
+You need the Python version written in [`tests/.python-version`](tests/.python-version), preferably in a virtual environment:
 
 ```
 pip install -r tests/requirements.txt
@@ -114,6 +120,10 @@ python tests/run.py
 This takes a little over a minute. Add a word to run only some scenarios, for example `python tests/run.py restart`. If scenarios fail on a slow computer, try `--jobs 2`.
 
 The logbook is replaced by a stand-in, and the visual editor is not tested.
+
+The CI runs the scenarios with the oldest version of Home Assistant that the blueprint accepts and with the current one. Every Monday, a workflow opens a pull request if a new version of Home Assistant is out, and tries the beta if there is one. Dependabot looks after the rest. Nothing is merged without a review.
+
+Versions follow [semantic versioning](https://semver.org) and are computed from the titles of merged pull requests: `fix:` leads to 1.2.**4**, `feat:` to 1.**3**.0 and `feat!:` to **2**.0.0. `docs:`, `ci:`, `test:`, `refactor:` and `chore:` do not lead to a new version. A release pull request gathers the changes; merging it publishes the version. GitHub holds the checks of pull requests opened by a workflow: start them with **Approve workflows to run**.
 
 ## License
 

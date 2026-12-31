@@ -274,6 +274,8 @@ triggers:
     event_type: automation_reloaded
 
 variables:
+  # Not used below: shows in the traces which version is installed.
+  blueprint_version: "0.0.0" # x-release-please-version
   alarm_panel: !input alarm_panel
   simulation: !input simulation
   arm_from: !input arm_from

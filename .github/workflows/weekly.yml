@@ -1,0 +1,53 @@
+name: Weekly update
+
+on:
+  schedule:
+    - cron: "37 5 * * 1" # Mondays, 05:37 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: weekly-update
+
+jobs:
+  update:
+    name: Look for a new Home Assistant
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write # start the CI on the update branch
+      contents: write # push the update branch
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: .github/weekly/update.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.ref_name }}
+
+  beta:
+    # Red here means that the next Home Assistant may break the blueprint.
+    name: Try the beta of Home Assistant
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: tests/.python-version
+      - name: Install the beta
+        id: beta
+        run: |
+          PIP_PRE=1 pip download --quiet --no-deps --dest "$RUNNER_TEMP/beta" homeassistant
+          if ! ls "$RUNNER_TEMP"/beta/homeassistant-*b[0-9]*; then
+            echo "::notice::There is no beta at the moment."
+            exit 0
+          fi
+          PIP_PRE=1 tests/install.sh homeassistant
+          echo "found=yes" >> "$GITHUB_OUTPUT"
+      - name: Run the scenarios
+        if: steps.beta.outputs.found
+        run: python tests/run.py --jobs 4
