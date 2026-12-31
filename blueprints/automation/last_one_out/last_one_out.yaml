@@ -1,0 +1,396 @@
+blueprint:
+  name: Last One Out - arm the alarm when everyone has left
+  description: >-
+    Arms your alarm in away mode once the last person has been gone for a few
+    minutes. Works with any `alarm_control_panel`, or with your own script.
+
+
+    **It starts in simulation mode**: it writes what it would have done in the
+    activity log and does not touch the alarm. Let it run for a week, compare
+    with real life, then turn simulation off.
+
+
+    - It never disarms anything.
+
+    - A person whose location is unknown or unavailable is never counted as
+    gone.
+
+    - A "someone is staying home" switch blocks arming.
+
+    - It never touches an alarm that is arming, pending or triggered.
+  domain: automation
+  homeassistant:
+    min_version: 2024.10.0
+  input:
+    alarm_panel:
+      name: Alarm panel
+      selector:
+        entity:
+          filter:
+            - domain: alarm_control_panel
+    people:
+      name: People
+      description: >-
+        Everyone who lives here. Someone who is missing from this list, or
+        whose phone is not in Home Assistant, is invisible to this automation:
+        use the switch below for them.
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: person
+            - domain: device_tracker
+    away_delay:
+      name: Delay after the last person leaves
+      description: >-
+        Everyone must be gone for this long without interruption. If somebody
+        comes back, the countdown starts again from zero.
+      default: 10
+      selector:
+        number:
+          min: 1
+          max: 60
+          unit_of_measurement: minutes
+          mode: box
+    stay_home:
+      name: '"Someone is staying home" switches'
+      description: >-
+        Arming is blocked unless all of these are off. Use a toggle helper for
+        guests, a babysitter or a cleaner. A switch that is unavailable also
+        blocks.
+      default: []
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: input_boolean
+            - domain: binary_sensor
+            - domain: switch
+            - domain: schedule
+    simulation:
+      name: Simulation mode
+      description: >-
+        On: only reports what it would have done. Off: really arms the alarm.
+      default: true
+      selector:
+        boolean:
+
+    arming:
+      name: Arming
+      icon: mdi:shield-lock
+      collapsed: true
+      input:
+        arm_action:
+          name: Action that arms the alarm
+          description: >-
+            By default, the standard "arm away" action on the panel above.
+            Replace it if your alarm must be armed another way, for example
+            with your own script, or add a `code` if your panel needs one.
+            Never runs in simulation mode.
+          default:
+            - action: alarm_control_panel.alarm_arm_away
+              target:
+                entity_id: "{{ alarm_panel }}"
+          selector:
+            action:
+        arm_from:
+          name: Only arm from these states
+          description: >-
+            Add "Armed home" if you normally leave the alarm in home mode while
+            you are in. Any other state is left alone.
+          default:
+            - disarmed
+          selector:
+            select:
+              multiple: true
+              options:
+                - label: Disarmed
+                  value: disarmed
+                - label: Armed home
+                  value: armed_home
+                - label: Armed night
+                  value: armed_night
+                - label: Armed custom bypass
+                  value: armed_custom_bypass
+        armed_states:
+          name: States that mean "armed for an empty house"
+          description: >-
+            Used to skip an alarm that is already armed and to check that
+            arming worked.
+          default:
+            - armed_away
+            - armed_vacation
+          selector:
+            select:
+              multiple: true
+              options:
+                - label: Armed away
+                  value: armed_away
+                - label: Armed vacation
+                  value: armed_vacation
+                - label: Armed home
+                  value: armed_home
+                - label: Armed night
+                  value: armed_night
+                - label: Armed custom bypass
+                  value: armed_custom_bypass
+        confirm_timeout:
+          name: Time allowed for the panel to confirm
+          description: After this, arming is reported as failed.
+          default: 60
+          selector:
+            number:
+              min: 5
+              max: 300
+              unit_of_measurement: seconds
+              mode: box
+        panel_wait:
+          name: Time to wait for an unavailable panel
+          description: >-
+            If the panel is unavailable when the countdown ends, wait this long
+            for it to come back before reporting a failure.
+          default: 30
+          selector:
+            number:
+              min: 0
+              max: 240
+              unit_of_measurement: minutes
+              mode: box
+
+    safety:
+      name: Extra checks
+      icon: mdi:motion-sensor
+      collapsed: true
+      input:
+        activity_sensors:
+          name: Motion or occupancy sensors inside
+          description: >-
+            Optional. While one of them is on, the countdown starts again from
+            zero. This is what catches somebody at home with a flat phone.
+            Leave out sensors that a pet can trigger. An unavailable sensor is
+            ignored.
+          default: []
+          selector:
+            entity:
+              multiple: true
+              filter:
+                - domain: binary_sensor
+                  device_class:
+                    - motion
+                    - occupancy
+                    - presence
+        check_after_restart:
+          name: Start a new countdown after a restart
+          description: >-
+            If Home Assistant restarts while everyone is away and the alarm is
+            not armed, count down again and arm. If off, a restart during the
+            countdown means the alarm is not armed until the next departure.
+          default: true
+          selector:
+            boolean:
+
+    reports:
+      name: Reports
+      icon: mdi:message-text
+      collapsed: true
+      input:
+        report_action:
+          name: Extra action for reports
+          description: >-
+            Optional. Everything is always written in the activity log of this
+            automation. Add an action here to also get a notification. You can
+            use the variables `message` and `outcome` (`simulated`, `armed`,
+            `failed`, `uncertain` or `skipped`).
+          default: []
+          selector:
+            action:
+        report_on:
+          name: Run the extra action for
+          default:
+            - simulated
+            - armed
+            - failed
+            - uncertain
+          selector:
+            select:
+              multiple: true
+              options:
+                - label: Simulated arming
+                  value: simulated
+                - label: Alarm armed
+                  value: armed
+                - label: Arming failed
+                  value: failed
+                - label: Somebody's location is unknown
+                  value: uncertain
+                - label: Nothing done (blocked, or alarm in another state)
+                  value: skipped
+
+# Every wait below ends by itself as soon as the situation changes, and every
+# run looks at the current states again, so queued runs cannot act on old news.
+mode: queued
+max: 10
+max_exceeded: silent
+
+trigger_variables:
+  people: !input people
+  stay_home: !input stay_home
+  activity_sensors: !input activity_sensors
+  away_delay: !input away_delay
+
+triggers:
+  # Everyone is known to be gone, nothing blocks, no activity inside.
+  - id: clear
+    trigger: template
+    value_template: >-
+      {{ people | count > 0
+         and people | map('states') | select('in', ['home', 'unknown', 'unavailable']) | list | count == 0
+         and stay_home | map('states') | reject('eq', 'off') | list | count == 0
+         and activity_sensors | select('is_state', 'on') | list | count == 0 }}
+    for:
+      minutes: !input away_delay
+  # Everyone is known to be gone. Only used to report what blocks arming.
+  - id: departed
+    trigger: template
+    value_template: >-
+      {{ people | count > 0
+         and people | map('states') | select('in', ['home', 'unknown', 'unavailable']) | list | count == 0 }}
+    for:
+      minutes: !input away_delay
+  # Nobody is known to be home, but somebody's location is not known.
+  - id: uncertain
+    trigger: template
+    value_template: >-
+      {{ people | select('is_state', 'home') | list | count == 0
+         and people | map('states') | select('in', ['unknown', 'unavailable']) | list | count > 0 }}
+    for:
+      minutes: !input away_delay
+  # The countdowns above are lost on a restart or when this automation is saved.
+  - id: restart
+    trigger: homeassistant
+    event: start
+  - id: reload
+    trigger: event
+    event_type: automation_reloaded
+
+variables:
+  alarm_panel: !input alarm_panel
+  simulation: !input simulation
+  arm_from: !input arm_from
+  armed_states: !input armed_states
+  check_after_restart: !input check_after_restart
+  report_on: !input report_on
+  recheck: "{{ trigger.id | default('') in ['restart', 'reload'] }}"
+
+actions:
+  # ---- After a restart or a reload: count down again ----------------------
+  - if: "{{ recheck }}"
+    then:
+      # Saving another automation sends the same event. Only continue if this
+      # automation was the one that has just been loaded again.
+      - if: >-
+          {{ not check_after_restart
+             or (trigger.id == 'reload'
+                 and (now() - states[this.entity_id].last_changed).total_seconds() > 30) }}
+        then:
+          - stop: Nothing to check again
+      - variables:
+          unknown_at_start: "{{ people | map('states') | select('in', ['unknown', 'unavailable']) | list | count }}"
+      # Ends early if somebody is home, or as soon as anything changes: the
+      # triggers above then see the change and run their own countdown.
+      - wait_template: >-
+          {{ people | map('states') | select('in', ['unknown', 'unavailable']) | list | count != unknown_at_start
+             or people | select('is_state', 'home') | list | count > 0
+             or stay_home | map('states') | reject('eq', 'off') | list | count > 0
+             or activity_sensors | select('is_state', 'on') | list | count > 0 }}
+        timeout:
+          minutes: !input away_delay
+        continue_on_timeout: true
+      - if: "{{ wait.completed }}"
+        then:
+          - stop: The normal countdown takes over
+
+  # ---- The panel may be briefly unavailable -------------------------------
+  - if: >-
+      {{ (trigger.id | default('') == 'clear' or recheck)
+         and states(alarm_panel) in ['unknown', 'unavailable'] }}
+    then:
+      - wait_template: >-
+          {{ states(alarm_panel) not in ['unknown', 'unavailable']
+             or people | map('states') | select('in', ['home', 'unknown', 'unavailable']) | list | count > 0
+             or stay_home | map('states') | reject('eq', 'off') | list | count > 0
+             or activity_sensors | select('is_state', 'on') | list | count > 0 }}
+        timeout:
+          minutes: !input panel_wait
+        continue_on_timeout: true
+
+  # ---- Decide, from the states as they are now ----------------------------
+  - variables:
+      panel_state: "{{ states(alarm_panel) }}"
+      unknown_people: >-
+        {% set ns = namespace(names=[]) %}
+        {% for p in people if states(p) in ['unknown', 'unavailable'] %}
+          {% set ns.names = ns.names + [state_attr(p, 'friendly_name') or p] %}
+        {% endfor %}
+        {{ ns.names | join(', ') }}
+      blocked_by: >-
+        {% set ns = namespace(names=[]) %}
+        {% for e in stay_home if states(e) != 'off' %}
+          {% set ns.names = ns.names + [(state_attr(e, 'friendly_name') or e) ~ ' is ' ~ states(e)] %}
+        {% endfor %}
+        {% for e in activity_sensors if is_state(e, 'on') %}
+          {% set ns.names = ns.names + ['activity: ' ~ (state_attr(e, 'friendly_name') or e)] %}
+        {% endfor %}
+        {{ ns.names | join(', ') }}
+      decision: >-
+        {% set id = trigger.id | default('') %}
+        {% if people | count == 0 or people | select('is_state', 'home') | list | count > 0 %}none
+        {% elif unknown_people != '' %}{{ 'uncertain' if id == 'uncertain' or recheck else 'none' }}
+        {% elif blocked_by != '' %}{{ 'blocked' if id == 'departed' else 'none' }}
+        {% elif id != 'clear' and not recheck %}none
+        {% elif panel_state in ['unknown', 'unavailable'] %}no_panel
+        {% elif panel_state in armed_states %}{{ 'none' if recheck else 'already_armed' }}
+        {% elif panel_state in ['arming', 'pending', 'triggered', 'disarming'] %}busy
+        {% elif panel_state in arm_from %}arm
+        {% else %}other_state{% endif %}
+  - if: "{{ decision == 'none' }}"
+    then:
+      - stop: Nothing to do
+
+  # ---- Arm: the only place where the alarm is touched ---------------------
+  - if: "{{ decision == 'arm' and not simulation }}"
+    then:
+      - sequence: !input arm_action
+        continue_on_error: true
+      - wait_template: "{{ states(alarm_panel) in armed_states + ['arming'] }}"
+        timeout:
+          seconds: !input confirm_timeout
+        continue_on_timeout: true
+
+  # ---- Report -------------------------------------------------------------
+  - variables:
+      outcome: >-
+        {% if decision == 'arm' and simulation %}simulated
+        {% elif decision == 'arm' %}{{ 'armed' if states(alarm_panel) in armed_states + ['arming'] else 'failed' }}
+        {% elif decision == 'no_panel' %}failed
+        {% elif decision == 'uncertain' %}uncertain
+        {% else %}skipped{% endif %}
+      message: >-
+        {{ '[Simulation] ' if simulation else '' }}
+        {%- if outcome == 'simulated' %}Everyone has been gone for {{ away_delay }} min: the alarm would have been armed now (it is {{ panel_state }}).
+        {%- elif outcome == 'armed' %}Everyone has been gone for {{ away_delay }} min: alarm armed ({{ states(alarm_panel) }}).
+        {%- elif decision == 'arm' %}NOT ARMED: everyone is gone, but the panel did not confirm (it is {{ states(alarm_panel) }}).
+        {%- elif decision == 'no_panel' %}NOT ARMED: everyone is gone, but the panel is {{ panel_state }}.
+        {%- elif decision == 'uncertain' %}Not armed: nobody seems to be home, but the location of {{ unknown_people }} is not known.
+        {%- elif decision == 'blocked' %}Not armed: everyone is gone, but {{ blocked_by }}.
+        {%- elif decision == 'already_armed' %}Everyone is gone and the alarm is already {{ panel_state }}: nothing to do.
+        {%- else %}Everyone is gone, but the alarm is {{ panel_state }}: left alone.
+        {%- endif %}
+  - action: logbook.log
+    continue_on_error: true
+    data:
+      name: "{{ this.attributes.friendly_name | default('Last One Out', true) }}"
+      message: "{{ message }}"
+      entity_id: "{{ this.entity_id }}"
+  - if: "{{ outcome in report_on }}"
+    then: !input report_action
