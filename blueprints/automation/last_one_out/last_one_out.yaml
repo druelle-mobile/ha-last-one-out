@@ -19,6 +19,7 @@ blueprint:
 
     - It never touches an alarm that is arming, pending or triggered.
   domain: automation
+  source_url: https://github.com/druelle-mobile/ha-last-one-out/blob/main/blueprints/automation/last_one_out/last_one_out.yaml
   homeassistant:
     min_version: 2024.10.0
   input:

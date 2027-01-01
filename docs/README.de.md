@@ -8,6 +8,9 @@ Ein Automations-Blueprint für Home Assistant, der deine Alarmanlage einige Minu
 
 **Er startet im Simulationsmodus.** Solange du die Simulation nicht ausschaltest, schreibt er nur auf, was er getan hätte, und rührt die Alarmanlage nicht an.
 
+> [!NOTE]
+> Noch nicht mit einer echten Alarmanlage erprobt. Die automatischen Tests lassen ihn in einem echten Home Assistant mit einer simulierten Anlage laufen. Rückmeldungen sind willkommen, ob es klappt oder nicht.
+
 <img src="images/editor-de.png" width="560" alt="Der Blueprint im Automationseditor, mit eingeschaltetem Simulationsmodus">
 
 ## Was er macht
@@ -31,10 +34,14 @@ Andere Blueprints decken einen Teil davon ab, und vielleicht passt einer davon b
 
 ## Installation
 
-1. Kopiere [`last_one_out_de.yaml`](../blueprints/automation/last_one_out/last_one_out_de.yaml), die deutsche Version, nach `config/blueprints/automation/last_one_out/`.
-2. Lade unter **Einstellungen > Werkzeuge > YAML** (in älteren Versionen **Entwicklerwerkzeuge > YAML**) die Automationen neu.
-3. Öffne **Einstellungen > Automationen & Szenen > Blueprints** und erstelle daraus eine Automation.
-4. Wähle deine Alarmanlage und die Personen. Lass die Simulation eingeschaltet.
+1. Importiere die deutsche Version des Blueprints:
+
+   [![Den deutschen Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fdruelle-mobile%2Fha-last-one-out%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flast_one_out%2Flast_one_out_de.yaml)
+
+2. Öffne **Einstellungen > Automationen & Szenen > Blueprints** und erstelle daraus eine Automation.
+3. Wähle deine Alarmanlage und die Personen. Lass die Simulation eingeschaltet.
+
+Um ihn von Hand zu installieren, kopiere [`last_one_out_de.yaml`](../blueprints/automation/last_one_out/last_one_out_de.yaml) nach `config/blueprints/automation/last_one_out/` und lade dann unter **Einstellungen > Werkzeuge > YAML** (in älteren Versionen **Entwicklerwerkzeuge > YAML**) die Automationen neu.
 
 Lege für Gäste einen Schalter an (**Einstellungen > Geräte & Dienste > Helfer**), zum Beispiel „Jemand bleibt zu Hause“, und wähle ihn im Blueprint aus.
 
@@ -108,7 +115,7 @@ Die Variable `outcome` ist `simulated` (simuliert), `armed` (scharf), `failed` (
 
 ## Aktualisieren
 
-Home Assistant aktualisiert Blueprints nicht von selbst. Ersetze die Datei durch die in derselben Sprache aus der [neuesten Version](https://github.com/druelle-mobile/ha-last-one-out/releases/latest) und lade die Automationen neu. Deine Einstellungen bleiben erhalten. Die installierte Version steht als `blueprint_version` in den Traces der Automation unter **Geänderte Variablen**.
+Home Assistant aktualisiert Blueprints nicht von selbst. Öffne unter **Einstellungen > Automationen & Szenen > Blueprints** das Menü des Blueprints und wähle **Blueprint erneut importieren**. Wenn du ihn von Hand installiert hast, ersetze die Datei durch die in derselben Sprache aus der [neuesten Version](https://github.com/druelle-mobile/ha-last-one-out/releases/latest) und lade die Automationen neu. Deine Einstellungen bleiben erhalten. Die installierte Version steht als `blueprint_version` in den Traces der Automation unter **Geänderte Variablen**.
 
 ## Entwicklung
 

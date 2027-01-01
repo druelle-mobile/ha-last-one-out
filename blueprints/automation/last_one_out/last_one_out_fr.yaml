@@ -11,6 +11,8 @@ blueprint:
     - Un interrupteur « quelqu'un reste à la maison » bloque l'armement.
     - Il ne touche jamais à une alarme en cours d'armement, en attente ou déclenchée.
   domain: automation
+  source_url: >-
+    https://github.com/druelle-mobile/ha-last-one-out/blob/main/blueprints/automation/last_one_out/last_one_out_fr.yaml
   homeassistant:
     min_version: 2024.10.0
   input:

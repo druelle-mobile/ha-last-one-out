@@ -10,6 +10,9 @@ A Home Assistant automation blueprint that arms your alarm in away mode a few mi
 
 **It starts in simulation mode.** Until you turn that off, it only writes what it would have done and never touches the alarm.
 
+> [!NOTE]
+> Not yet tried with a real alarm. The automated tests run it in a real Home Assistant with a simulated panel. Reports are welcome, whether it works or not.
+
 <img src="docs/images/editor-en.png" width="560" alt="The blueprint in the automation editor, with simulation mode on">
 
 ## What it does
@@ -33,10 +36,19 @@ Other blueprints cover part of this, and one of them may suit you better. If you
 
 ## Installation
 
-1. Copy the file for your language to `config/blueprints/automation/last_one_out/`: [`last_one_out.yaml`](blueprints/automation/last_one_out/last_one_out.yaml) for English, [`last_one_out_fr.yaml`](blueprints/automation/last_one_out/last_one_out_fr.yaml) for French, [`last_one_out_de.yaml`](blueprints/automation/last_one_out/last_one_out_de.yaml) for German or [`last_one_out_es.yaml`](blueprints/automation/last_one_out/last_one_out_es.yaml) for Spanish. They work the same way; only the texts change.
-2. In **Settings > Tools > YAML** (**Developer tools > YAML** in older versions), reload the automations.
-3. Go to **Settings > Automations & scenes > Blueprints** and create an automation from it.
-4. Choose your panel and the people. Leave simulation on.
+1. Import the blueprint in your language. They work the same way; only the texts change.
+
+   | | |
+   | --- | --- |
+   | English | [![Import the English blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fdruelle-mobile%2Fha-last-one-out%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flast_one_out%2Flast_one_out.yaml) |
+   | Français | [![Importer le blueprint en français](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fdruelle-mobile%2Fha-last-one-out%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flast_one_out%2Flast_one_out_fr.yaml) |
+   | Deutsch | [![Den deutschen Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fdruelle-mobile%2Fha-last-one-out%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flast_one_out%2Flast_one_out_de.yaml) |
+   | Español | [![Importar el blueprint en español](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fdruelle-mobile%2Fha-last-one-out%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flast_one_out%2Flast_one_out_es.yaml) |
+
+2. Go to **Settings > Automations & scenes > Blueprints** and create an automation from it.
+3. Choose your panel and the people. Leave simulation on.
+
+To install it by hand instead, copy the file to `config/blueprints/automation/last_one_out/`, then reload the automations in **Settings > Tools > YAML** (**Developer tools > YAML** in older versions). The files are [`last_one_out.yaml`](blueprints/automation/last_one_out/last_one_out.yaml) for English, [`last_one_out_fr.yaml`](blueprints/automation/last_one_out/last_one_out_fr.yaml) for French, [`last_one_out_de.yaml`](blueprints/automation/last_one_out/last_one_out_de.yaml) for German or [`last_one_out_es.yaml`](blueprints/automation/last_one_out/last_one_out_es.yaml) for Spanish.
 
 For guests, create a toggle helper (**Settings > Devices & services > Helpers**), for example "Someone is staying home", and select it in the blueprint.
 
@@ -110,7 +122,7 @@ The variable `outcome` is `simulated`, `armed`, `failed`, `uncertain` or `skippe
 
 ## Updating
 
-Home Assistant does not update blueprints on its own. Replace the file with the one in the same language from the [latest release](https://github.com/druelle-mobile/ha-last-one-out/releases/latest), then reload the automations. Your settings are kept. The installed version is `blueprint_version` in the automation's traces, under **Changed variables**.
+Home Assistant does not update blueprints on its own. In **Settings > Automations & scenes > Blueprints**, open the menu of the blueprint and choose **Re-import blueprint**. If you installed it by hand, replace the file with the one in the same language from the [latest release](https://github.com/druelle-mobile/ha-last-one-out/releases/latest), then reload the automations. Your settings are kept. The installed version is `blueprint_version` in the automation's traces, under **Changed variables**.
 
 ## Development
 
