@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/druelle-mobile/ha-last-one-out/compare/v0.2.0...v0.3.0) (2027-01-01)
+
+
+### New
+
+* add one-click import buttons ([#4](https://github.com/druelle-mobile/ha-last-one-out/issues/4)) ([b9a10a0](https://github.com/druelle-mobile/ha-last-one-out/commit/b9a10a095336b6e80c038f9bcd2a977581d3e7b1))
+
 ## [0.2.0](https://github.com/druelle-mobile/ha-last-one-out/compare/v0.1.0...v0.2.0) (2026-12-31)
 
 
