@@ -8,6 +8,9 @@ Un blueprint de automatización para Home Assistant que arma tu alarma en modo a
 
 **Empieza en modo simulación.** Mientras no la desactives, solo anota lo que habría hecho y nunca toca la alarma.
 
+> [!NOTE]
+> Todavía no se ha probado con una alarma real. Las pruebas automáticas lo ejecutan en un Home Assistant real con una alarma simulada. Los comentarios son bienvenidos, funcione o no.
+
 <img src="images/editor-es.png" width="560" alt="El blueprint en el editor de automatizaciones, con el modo simulación activado">
 
 ## Qué hace
@@ -31,10 +34,14 @@ Otros blueprints cubren una parte de esto, y quizá alguno te convenga más. Si 
 
 ## Instalación
 
-1. Copia [`last_one_out_es.yaml`](../blueprints/automation/last_one_out/last_one_out_es.yaml), la versión en español, en `config/blueprints/automation/last_one_out/`.
-2. En **Configuración > Herramientas > YAML** (**Herramientas para desarrolladores > YAML** en versiones anteriores), recarga las automatizaciones.
-3. Ve a **Configuración > Automatizaciones y escenas > Planos** y crea una automatización a partir de él.
-4. Elige tu alarma y las personas. Deja la simulación activada.
+1. Importa la versión en español del blueprint:
+
+   [![Importar el blueprint en español](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fdruelle-mobile%2Fha-last-one-out%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flast_one_out%2Flast_one_out_es.yaml)
+
+2. Ve a **Configuración > Automatizaciones y escenas > Planos** y crea una automatización a partir de él.
+3. Elige tu alarma y las personas. Deja la simulación activada.
+
+Para instalarlo a mano, copia [`last_one_out_es.yaml`](../blueprints/automation/last_one_out/last_one_out_es.yaml) en `config/blueprints/automation/last_one_out/` y después recarga las automatizaciones en **Configuración > Herramientas > YAML** (**Herramientas para desarrolladores > YAML** en versiones anteriores).
 
 Para los invitados, crea un interruptor (**Configuración > Dispositivos y servicios > Ayudantes**), por ejemplo «Alguien se queda en casa», y selecciónalo en el blueprint.
 
@@ -108,7 +115,7 @@ La variable `outcome` vale `simulated` (simulado), `armed` (armada), `failed` (f
 
 ## Actualización
 
-Home Assistant no actualiza los blueprints por sí solo. Sustituye el archivo por el del mismo idioma de la [última versión](https://github.com/druelle-mobile/ha-last-one-out/releases/latest) y recarga las automatizaciones. Tus ajustes se conservan. La versión instalada es `blueprint_version`, en las trazas de la automatización, dentro de **Variables modificadas**.
+Home Assistant no actualiza los blueprints por sí solo. En **Configuración > Automatizaciones y escenas > Planos**, abre el menú del plano y elige **Volver a importar el plano**. Si lo instalaste a mano, sustituye el archivo por el del mismo idioma de la [última versión](https://github.com/druelle-mobile/ha-last-one-out/releases/latest) y recarga las automatizaciones. Tus ajustes se conservan. La versión instalada es `blueprint_version`, en las trazas de la automatización, dentro de **Variables modificadas**.
 
 ## Desarrollo
 

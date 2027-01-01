@@ -105,6 +105,12 @@ def build(language: str) -> str:
     if problems:
         sys.exit("\n".join(f"{language}.yaml, {problem}" for problem in problems))
 
+    # Home Assistant imports the blueprint again from this address: keep the language.
+    target = f"last_one_out_{language}.yaml"
+    result["blueprint"]["source_url"] = source["blueprint"]["source_url"].replace(
+        SOURCE.name, target
+    )
+
     output = HEADER.format(language=language)
     for line in yaml.dump(
         result, Dumper=Dumper, sort_keys=False, allow_unicode=True, width=88

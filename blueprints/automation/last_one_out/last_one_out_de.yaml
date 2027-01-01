@@ -11,6 +11,8 @@ blueprint:
     - Ein Schalter „Jemand bleibt zu Hause“ verhindert das Scharfschalten.
     - Eine Alarmanlage, die gerade scharf schaltet, wartet oder ausgelöst hat, wird nie angerührt.
   domain: automation
+  source_url: >-
+    https://github.com/druelle-mobile/ha-last-one-out/blob/main/blueprints/automation/last_one_out/last_one_out_de.yaml
   homeassistant:
     min_version: 2024.10.0
   input:
