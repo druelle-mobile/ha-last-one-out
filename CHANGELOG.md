@@ -3,9 +3,25 @@
 ## [0.3.0](https://github.com/druelle-mobile/ha-last-one-out/compare/v0.2.0...v0.3.0) (2027-01-01)
 
 
+The blueprint can now be installed in one click, in your language. It works exactly as in 0.2.0.
+
 ### New
 
-* add one-click import buttons ([#4](https://github.com/druelle-mobile/ha-last-one-out/issues/4)) ([b9a10a0](https://github.com/druelle-mobile/ha-last-one-out/commit/b9a10a095336b6e80c038f9bcd2a977581d3e7b1))
+* Import buttons in the four guides, one for each language. Installing by hand is still described.
+* Each blueprint knows its own address, so **Re-import blueprint** in Home Assistant brings the new version in the same language.
+* The guides now say that the blueprint has not been tried with a real alarm yet.
+
+### If you installed 0.1.0 or 0.2.0 by hand
+
+An imported blueprint goes into another folder (`druelle-mobile` instead of `last_one_out`), so it appears next to the old one. To move an existing automation, edit it as YAML and change `path`, for example to `druelle-mobile/last_one_out.yaml`. The settings have the same names, so they are kept. You can then delete the old blueprint. You can also keep installing by hand: nothing changes in that case.
+
+### Known limits
+
+* Importing takes the blueprint from the `main` branch, which can be slightly ahead of the latest release.
+* Not yet tried with a real alarm. The scenarios run in a real Home Assistant core with a simulated panel.
+* The German and Spanish texts have not been reviewed by native speakers. Corrections are welcome.
+
+Needs Home Assistant 2024.10 or later. Tested in English with 2024.10.0 and 2026.12.4, and in the other languages with 2026.12.4.
 
 ## [0.2.0](https://github.com/druelle-mobile/ha-last-one-out/compare/v0.1.0...v0.2.0) (2026-12-31)
 
